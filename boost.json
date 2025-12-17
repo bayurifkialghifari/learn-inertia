@@ -1,0 +1,14 @@
+{
+    "agents": [
+        "copilot",
+        "cursor",
+        "gemini"
+    ],
+    "editors": [
+        "gemini",
+        "vscode"
+    ],
+    "guidelines": [
+        "laravel/fortify"
+    ]
+}
