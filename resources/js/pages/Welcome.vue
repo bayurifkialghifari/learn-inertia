@@ -1,11 +1,30 @@
 <script lang="ts" setup>
+import { index } from '@/actions/App/Http/Controllers/TestController';
 import type { PaginationInterface } from '@/types/index';
 import type { TestPageProps } from '@/types/pages/test';
-import { Link } from '@inertiajs/vue3';
+import { Link, router } from '@inertiajs/vue3';
+import { throttledWatch } from '@vueuse/core';
+import { ref } from 'vue';
 
-defineProps<{
+const props = defineProps<{
     data: PaginationInterface<TestPageProps>;
+    search: string;
 }>();
+
+const searchQuery = ref(props.search);
+
+throttledWatch(
+    searchQuery,
+    (newValue) => {
+        router.visit(index(), {
+            method: 'get',
+            data: { search: newValue },
+            preserveState: true,
+            preserveScroll: true,
+        });
+    },
+    { throttle: 500 },
+);
 </script>
 
 <template>
@@ -14,6 +33,15 @@ defineProps<{
             <h1 class="mb-8 text-4xl font-bold text-gray-900 dark:text-white">
                 Welcome Page
             </h1>
+
+            <div class="mb-6">
+                <input
+                    v-model="searchQuery"
+                    type="text"
+                    placeholder="Search by name or description..."
+                    class="w-full rounded-lg border border-gray-300 px-4 py-2 text-gray-900 placeholder-gray-500 dark:border-gray-600 dark:bg-gray-900 dark:text-white dark:placeholder-gray-400"
+                />
+            </div>
 
             <div
                 class="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700"
@@ -86,7 +114,7 @@ defineProps<{
             </div>
 
             <div
-                class="mt-8 flex flex-col items-center justify-between gap-6 sm:flex-row"
+                class="mt-60 flex flex-col items-center justify-between gap-6 sm:flex-row"
             >
                 <div class="text-sm text-gray-600 dark:text-gray-400">
                     Showing {{ data.from }} to {{ data.to }} of
